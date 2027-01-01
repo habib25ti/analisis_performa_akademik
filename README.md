@@ -32,7 +32,7 @@ Semua perhitungan aljabar linier ditampilkan secara transparan — bukan sekadar
 
 ```
 analisis_akademik/
-├── app.py                      # Antarmuka utama Streamlit (4 tab, sidebar, state management)
+├── app.py                      # Antarmuka utama Streamlit (navigasi sidebar 2 kelompok/6 halaman, state management)
 ├── linalg_core.py              # Operasi matriks murni, determinan, OBE Gauss-Jordan, SPL,
 │                               # ruang vektor, PCA, validasi data & anonimisasi
 ├── visualization.py            # Grafik Matplotlib (profil batang/radar, peringkat, histogram,
@@ -92,9 +92,16 @@ Browser akan terbuka otomatis di `http://localhost:8501`. Hentikan server dengan
 
 ## 📖 Panduan Penggunaan
 
-Aplikasi terdiri atas **sidebar** (ringkasan data, tombol muat ulang dataset bawaan, alur materi, bobot aktif) dan **4 tab utama**:
+Aplikasi terdiri atas **sidebar** dan **area konten utama**. Sidebar memuat ringkasan data, tombol muat ulang dataset bawaan, **navigasi halaman yang dikelompokkan menjadi 2 kelompok**, dan ringkasan **Bobot Aktif**. Klik tombol halaman pada sidebar untuk berpindah tampilan; hanya halaman yang aktif dirender.
 
-### Tab 1 — Data & Matriks X
+| Kelompok Sidebar | Halaman |
+|---|---|
+| **Fitur Utama (Core Engine)** | Data & Matriks X · Nilai Akhir & Grafik Profil · Proyeksi PCA |
+| **Modul Eksplorasi & Validasi Matematis** | Kalibrasi Bobot SPL & Langkah OBE · Validasi Determinan & Nonsingularitas · Eksplorasi Ruang Vektor R^4 |
+
+### Kelompok 1 — Fitur Utama (Core Engine)
+
+#### 1. Data & Matriks X
 1. **Kelola Data** (expander):
    - *Impor CSV*: unggah file CSV (tersedia tombol unduh template). Jika valid, data langsung dipakai; jika gagal, daftar kesalahan ditampilkan.
    - *Input/edit manual*: ubah sel atau tambah baris, lalu klik **Terapkan perubahan tabel**.
@@ -104,35 +111,47 @@ Aplikasi terdiri atas **sidebar** (ringkasan data, tombol muat ulang dataset baw
 4. Lihat perhitungan rata-rata per mahasiswa berbasis \(X\mathbf{1}_4/4\) (dengan kolom jumlah antara) dan rata-rata per komponen berbasis \(X^T\mathbf{1}_m/m\), lengkap dengan verifikasi kesamaan terhadap `X.mean(axis=1)` / `X.mean(axis=0)`.
 5. Lihat tabel statistik deskriptif per komponen.
 
-### Tab 2 — SPL, OBE & Determinan
-1. **Skenario SPL**: pilih 3 mahasiswa acuan dan target nilai akhirnya. Tombol **Skenario default** mengembalikan MHS-01, MHS-06, MHS-09 dengan target 86,90; 74,45; 84,80.
-2. Lihat matriks \(A\), vektor \(b\), dan \(\det(A)\) beserta status nonsingular/singular.
-3. Baca kotak penjelasan makna nonsingularitas dan catatan bahwa determinan bukan indeks prestasi.
-4. **Log OBE manual**: setiap langkah berisi operasi baris dan matriks augmented setelah operasi, hingga RREF.
-5. **Solusi OBE vs `np.linalg.solve`**: tabel perbandingan dan galat maksimum.
-6. **Uji kelayakan bobot**: \(w_i \ge 0\) dan \(\sum w_i = 1\) (toleransi \(10^{-6}\)).
-   - Jika bobot negatif, \(\det(A) \approx 0\), atau jumlah bobot ≠ 1, muncul peringatan informatif dan sistem otomatis beralih ke **bobot manual (fallback)**.
-   - Bobot manual dapat diubah (nilai 0–1); jika jumlahnya tidak 1, sistem memakai bobot default `[0.20, 0.15, 0.30, 0.35]` yang valid. Centang *Gunakan bobot manual* untuk memaksa mode manual meskipun SPL valid.
-7. **Bobot aktif** yang dipakai di Tab 3 dan Tab 4 ditampilkan di bagian bawah.
+#### 2. Nilai Akhir & Grafik Profil
+1. **Transformasi \(\mathbb{R}^4 \to \mathbb{R}^1\)**: contoh perhitungan, tabel peringkat nilai akhir \(y = Xw\) (beserta kategori A/B/C/D), kartu ringkasan (rata-rata, tertinggi, terendah, median), grafik peringkat, dan histogram distribusi. Bobot aktif yang dipakai adalah bobot terakhir dari halaman **Kalibrasi Bobot SPL & Langkah OBE** (atau bobot default jika belum diubah).
+2. **Perbandingan profil antar mahasiswa**: multiselect mahasiswa (disarankan 2–5) menampilkan grafik batang berkelompok dan radar.
 
-### Tab 3 — Nilai Akhir & Ruang Vektor
-1. **Transformasi \(\mathbb{R}^4 \to \mathbb{R}^1\)**: tabel peringkat nilai akhir \(y = Xw\) (beserta kategori A/B/C/D), kartu ringkasan (rata-rata, tertinggi, terendah, median), grafik peringkat, dan histogram distribusi.
-2. **Ruang Vektor \(\mathbb{R}^4\)** (sub-tab):
-   - *Kombinasi Linier*: pilih mahasiswa A dan B, geser slider \(\alpha, \beta\) (rentang \(-1\) hingga \(2\)); ditampilkan tabel rincian per komponen, status kombinasi konveks, dan grafik batang profil.
-   - *Proyeksi Ortogonal*: pilih profil \(v\) dan vektor referensi \(u\) (profil target `[85, 85, 85, 85]` atau profil mahasiswa lain); ditampilkan koefisien \(c\), \(\|v\|\), jarak Euclidean \(\|v-u\|\), cosine similarity, sudut, langkah perhitungan, tabel vektor (proyeksi, residu, selisih), verifikasi ortogonalitas, dan grafik batang.
-3. **Perbandingan profil antar mahasiswa**: multiselect mahasiswa (disarankan 2–5) menampilkan grafik batang berkelompok dan radar.
-
-### Tab 4 — Eigen, PCA & Transformasi Linier
+#### 3. Proyeksi PCA
 1. **Mean-centering**: rata-rata komponen, matriks \(X_c\) (di expander), verifikasi jumlah kolom \(X_c = 0\).
 2. **Matriks kovarians \(S\)** \(4 \times 4\) beserta interpretasi elemen dan verifikasi simetri.
-3. **Determinan sub-matriks kovarians \(2 \times 2\)**: pilih dua komponen; ditampilkan sub-matriks, nilai determinan, rumus, status nonsingular/singular, dan penjelasan makna + catatan tegas. Memilih komponen yang sama akan menghasilkan determinan 0 (contoh singular).
-4. **Eigenvalue & eigenvector**: tabel \(\lambda_k\), rasio variansi, kumulatif, matriks eigenvector \(V\), verifikasi \(\sum \text{rasio} = 100\%\) dan \(Sv_k = \lambda_k v_k\).
-5. **Scree plot** (bar + garis kumulatif).
-6. **Proyeksi PCA**:
-   - Tabel skor PC1–PC4 (di expander).
+3. **Eigenvalue & eigenvector**: tabel \(\lambda_k\), rasio variansi, kumulatif, matriks eigenvector \(V\), verifikasi \(\sum \text{rasio} = 100\%\) dan \(Sv_k = \lambda_k v_k\).
+4. **Scree plot** (bar + garis kumulatif).
+5. **Proyeksi PCA**:
+   - Tabel skor PC1–PC4 (di expander) beserta nilai akhir dan kategori.
    - Scatter plot 2D (PC1, PC2) berlabel ID, warna kategori nilai akhir, panah *loading vector* Tugas/Kuis/UTS/UAS.
    - Proyeksi 1D ke PC1 (lollipop).
    - Ringkasan transformasi linier yang digunakan.
+
+> Determinan sub-matriks kovarians \(2 \times 2\) tidak lagi di halaman ini, melainkan di halaman **Validasi Determinan & Nonsingularitas** (kelompok Modul Eksplorasi & Validasi Matematis).
+
+### Kelompok 2 — Modul Eksplorasi & Validasi Matematis
+
+#### 4. Kalibrasi Bobot SPL & Langkah OBE
+1. **Skenario SPL**: pilih 3 mahasiswa acuan dan target nilai akhirnya. Tombol **Skenario default** mengembalikan MHS-01, MHS-06, MHS-09 dengan target 86,90; 74,45; 84,80.
+2. Lihat matriks \(A\), vektor \(b\), dan status cepat \(\det(A)\). Validasi determinan lengkap ada di halaman **Validasi Determinan & Nonsingularitas**.
+3. **Log OBE manual**: setiap langkah berisi operasi baris dan matriks augmented setelah operasi, hingga RREF.
+4. **Solusi OBE vs `np.linalg.solve`**: tabel perbandingan dan galat maksimum.
+5. **Uji kelayakan bobot**: \(w_i \ge 0\), \(\sum w_i = 1\) (toleransi \(10^{-6}\)), dan \(\det(A) \neq 0\).
+   - Jika bobot negatif, \(\det(A) \approx 0\), atau jumlah bobot ≠ 1, muncul peringatan informatif dan sistem otomatis beralih ke **bobot manual (fallback)**.
+   - Bobot manual dapat diubah (nilai 0–1); jika jumlahnya tidak 1, sistem memakai bobot default `[0.20, 0.15, 0.30, 0.35]` yang valid. Centang *Gunakan bobot manual* untuk memaksa mode manual meskipun SPL valid.
+6. **Bobot aktif** yang dipakai di halaman **Nilai Akhir & Grafik Profil** dan **Proyeksi PCA** ditampilkan di bagian bawah halaman dan di sidebar. Skenario SPL serta bobot manual tetap tersimpan saat berpindah halaman.
+
+#### 5. Validasi Determinan & Nonsingularitas
+1. **Bagian 1 — Determinan matriks koefisien SPL \(A\) (4 × 4)**:
+   - Menampilkan matriks \(A\), vektor \(b\), dan skenario aktif (3 mahasiswa acuan + target).
+   - Metrik \(\det(A)\), status nonsingular/singular, dan selisih dua metode manual.
+   - Perbandingan **ekspansi kofaktor** vs **eliminasi Gauss**, serta rank(A), rank([A|b]), dan status solusi dari OBE.
+   - Penjelasan makna nonsingularitas dan **catatan tegas bahwa determinan bukan indeks prestasi**.
+2. **Bagian 2 — Determinan sub-matriks kovarians \(2 \times 2\)**:
+   - Pilih dua komponen; ditampilkan sub-matriks, nilai determinan, rumus, status nonsingular/singular, dan penjelasan makna + catatan tegas. Memilih komponen yang sama akan menghasilkan determinan 0 (contoh singular).
+
+#### 6. Eksplorasi Ruang Vektor R^4
+1. **Kombinasi Linier** (sub-tab): pilih mahasiswa A dan B, geser slider \(\alpha, \beta\) (rentang \(-1\) hingga \(2\)); ditampilkan tabel rincian per komponen, status kombinasi konveks, dan grafik batang profil.
+2. **Proyeksi Ortogonal** (sub-tab): pilih profil \(v\) dan vektor referensi \(u\) (profil target `[85, 85, 85, 85]` atau profil mahasiswa lain); ditampilkan koefisien \(c\), \(\|v\|\), jarak Euclidean \(\|v-u\|\), cosine similarity, sudut, langkah perhitungan, tabel vektor (proyeksi, residu, selisih), verifikasi ortogonalitas, dan grafik batang.
 
 ---
 
@@ -182,7 +201,7 @@ py -c "import numpy as np, pandas as pd, linalg_core as lc; df,_=lc.validasi_dat
 
 - **Determinan bukan indeks prestasi.** Baik \(\det(A)\) maupun determinan sub-matriks kovarians \(2 \times 2\) hanya ukuran aljabar/sebaran, bukan IPK, bukan rata-rata nilai, dan bukan penilaian kemampuan mahasiswa.
 - **Kategori nilai akhir** (hanya untuk pewarnaan grafik): A ≥ 85; B 75–<85; C 65–<75; D < 65.
-- **Bobot aktif**: jika SPL valid, bobot hasil OBE dipakai untuk \(y = Xw\) di Tab 3 dan Tab 4. Jika tidak valid (bobot negatif, A singular, jumlah ≠ 1), sistem memakai bobot manual yang valid; bila bobot manual juga tidak valid, dipakai bobot default `[0.20, 0.15, 0.30, 0.35]`.
+- **Bobot aktif**: jika SPL valid, bobot hasil OBE dipakai untuk \(y = Xw\) di halaman **Nilai Akhir & Grafik Profil** dan **Proyeksi PCA**. Jika tidak valid (bobot negatif, A singular, jumlah ≠ 1), sistem memakai bobot manual yang valid; bila bobot manual juga tidak valid, dipakai bobot default `[0.20, 0.15, 0.30, 0.35]`. Saat dataset diubah/dimuat ulang, bobot dikembalikan ke skenario default.
 - **PCA** memakai `np.linalg.eigh` pada matriks kovarians sampel (\(m-1\)) dan menstabilkan tanda eigenvector agar plot konsisten. Jika seluruh data identik (variansi total nol), rasio ditampilkan 0% dan aplikasi memberi peringatan.
 - **Keamanan data**: proses berjalan lokal; tidak ada data yang dikirim ke server pihak ketiga. Tetap gunakan ID anonim saat mengunggah CSV.
 
